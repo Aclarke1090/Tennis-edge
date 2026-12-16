@@ -2,7 +2,7 @@
   "name": "tennis-edge-v7",
   "version": "7.0.0",
   "private": true,
-  "type": "module",
+  "type": "commonjs",
   "scripts": {
     "start": "node server/server.js"
   },
