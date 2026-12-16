@@ -1,30 +1,110 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102d25"><title>Tennis Edge</title>
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<title>Tennis Edge</title>
 <style>
-:root{--g:#123b30;--bg:#f3f6f1;--ink:#18241e;--muted:#68766e;--line:#e0e7df}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{background:linear-gradient(135deg,#102b24,#1d5944);color:white;padding:20px 18px 24px;border-radius:0 0 24px 24px}.top,.row{display:flex;justify-content:space-between;align-items:center;gap:9px}.brand{font-size:12px;font-weight:850;letter-spacing:.14em}.tag{font-size:10px;background:#ffffff20;padding:7px 10px;border-radius:20px}h1{font-size:30px;margin:20px 0 4px;letter-spacing:-.04em}.sub{font-size:13px;color:#d6e4dc}main{max-width:800px;margin:auto;padding:15px 13px 40px}.nav{display:flex;gap:7px;overflow:auto;margin-bottom:14px}.nav button{white-space:nowrap;border:1px solid var(--line);background:white;border-radius:22px;padding:9px 13px;font-size:13px}.nav button.active,.primary{background:var(--g);color:white;border-color:var(--g)}.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:12px;box-shadow:0 3px 12px #173b2510}.panel h2{font-size:17px;margin:0 0 5px}.muted{color:var(--muted);font-size:12px;line-height:1.5}.eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:750}.stats,.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:13px 0}.stat,.tile{background:#f1f6ef;border-radius:12px;padding:12px}.stat b{display:block;font-size:20px}.stat span{font-size:11px;color:var(--muted)}.notice{background:#fff8e9;border:1px solid #f0dfb9;color:#76551c;padding:11px;border-radius:12px;font-size:12px;line-height:1.45;margin-top:11px}.good{background:#eff7ee;border-color:#d8e9d4;color:#2b5b38}.pill{font-size:10px;border-radius:20px;padding:5px 8px;background:#edf4e9;color:#2e5a3b}.pill.warn{background:#fff4df;color:#825a16}.primary{border:0;border-radius:11px;padding:12px 14px;font-weight:700}.full{width:100%;margin-top:12px}.secondary{background:#f3f6f1;border:1px solid var(--line);border-radius:10px;padding:9px 11px}label{display:block;font-size:12px;font-weight:700;margin:13px 0 6px}input,select{font:inherit}input[type=text],input[type=number],input[type=date],select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:white}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.wide{grid-column:1/-1}.hidden{display:none!important}.item{border:1px solid var(--line);border-radius:12px;padding:11px;margin-top:9px}.item strong{font-size:13px}.item .muted{margin-top:4px}.empty{text-align:center;color:var(--muted);font-size:13px;padding:17px}.marketgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.market{background:#f2f6f0;border-radius:11px;padding:11px;font-size:12px}footer{text-align:center;color:var(--muted);font-size:10px;padding:12px}@media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}.marketgrid{grid-template-columns:repeat(3,1fr)}}
-</style></head><body>
-<header><div class="top"><div class="brand">🎾 TENNIS EDGE</div><div class="tag">V4 · LIVE DATA CONNECTOR</div></div><h1>Find the edge.</h1><div class="sub">ATP + WTA · Research-first projections · No invented picks</div></header>
-<main><nav class="nav"><button class="active" data-p="today">Today</button><button data-p="sources">Data sources</button><button data-p="board">Prop board</button><button data-p="results">Results</button><button data-p="settings">Settings</button></nav>
-<section id="today"><div class="panel"><div class="row"><div><div class="eyebrow">Daily research</div><h2 id="date"></h2></div><span class="pill warn">Live feed pending</span></div><div class="item"><div class="row"><strong>Live data connection</strong><span id="connection" class="pill warn">Checking…</span></div><div id="connectionDetail" class="muted">Checking the secure backend connection.</div><button class="secondary" style="margin-top:8px" onclick="loadLive()">Refresh live data</button></div><div class="item"><strong>Live / upcoming matches</strong><div id="liveMatches" class="muted">No live feed loaded yet.</div></div>
-<div class="stats"><div class="stat"><b>ATP + WTA</b><span>Tour coverage</span></div><div class="stat"><b>All</b><span>PrizePicks markets</span></div><div class="stat"><b id="pc">0</b><span>Saved prop lines</span></div><div class="stat"><b id="rc">0</b><span>Settled results</span></div></div><div class="notice"><b>Current status:</b> this is a functioning research workspace, not a live projection service. No PrizePicks connection or trained model is active yet.</div><button class="primary full" onclick="page('sources')">Review data-source plan</button></div>
-<div class="panel"><h2>Markets in scope</h2><div class="marketgrid"><div class="market">🎯 Fantasy score</div><div class="market">🎾 Games won</div><div class="market">📊 Total games</div><div class="market">🏆 Sets / tiebreaks</div><div class="market">🚀 Aces</div><div class="market">⚠️ Double faults</div></div></div></section>
-<section id="sources" class="hidden"><div class="panel"><h2>Data-source evaluation</h2><p class="muted">Shortlist based on public provider descriptions checked December 2026. These are candidates, not connected feeds. Confirm contract rights, coverage and sample payloads before paying.</p>
-<div class="item"><div class="row"><strong>LiveTennisAPI</strong><span class="pill warn">Evaluate first</span></div><div class="muted">Advertises live scores, fixtures, results, H2H, statistics, odds, rankings and historical data. Public pricing page lists Free, Basic, Pro and Ultra tiers. Check exact field availability, storage and model-training rights.</div><p><a href="https://livetennisapi.com/pricing">Pricing and coverage</a> · <a href="https://livetennisapi.com/">Provider site</a></p></div>
-<div class="item"><div class="row"><strong>AcesAPI</strong><span class="pill">Historical/Elo candidate</span></div><div class="muted">Advertises ATP/WTA singles since 2007, weekly rankings, overall and surface Elo, H2H. Provider says serve statistics such as aces are not included, so it cannot be our only source.</div><p><a href="https://acesapi.com/tennis-api">API and coverage</a></p></div>
-<div class="item"><div class="row"><strong>Tennis Gauge</strong><span class="pill">Ratings candidate</span></div><div class="muted">Advertises daily ratings, win probabilities and factor breakdowns. Its public developer page describes a match archive starting March 2025, which is too short to be the sole historical foundation.</div><p><a href="https://tennisgauge.com/developers/">Developer information</a></p></div>
-<div class="item"><div class="row"><strong>Sportradar</strong><span class="pill">Enterprise candidate</span></div><div class="muted">Advertises broad competition coverage, live scoring, point-by-point, player profiles and detailed match statistics. Likely worth considering if product scale and budget justify a commercial data contract.</div><p><a href="https://marketplace.sportradar.com/products/6501e20f236aba44b550bdae">Product overview</a></p></div>
-<div class="notice"><b>Recommended architecture:</b> primary licensed match/statistics feed + independent historical/Elo source + separate PrizePicks line capture. Never expose provider keys in the iPhone app; keep them on a secure backend.</div></div>
-<div class="panel"><h2>Provider acceptance checklist</h2><div class="muted">Before integrating a provider, require:</div><div class="item">ATP and WTA coverage including relevant lower-tier events</div><div class="item">Historical match results and point/serve-return statistics</div><div class="item">Surface, round, format, player IDs and reliable timestamps</div><div class="item">Rights to store, derive features, train models and display results</div><div class="item">Documented rate limits, corrections, uptime and pricing</div></div></section>
-<section id="board" class="hidden"><div class="panel"><h2>Verified PrizePicks lines</h2><p class="muted">Manual entry for now. Enter only a current line you can see in PrizePicks.</p><form id="form"><div class="formgrid"><div><label>Player</label><input id="player" required></div><div><label>Opponent</label><input id="opp"></div><div><label>Tour</label><select id="tour"><option>ATP</option><option>WTA</option></select></div><div><label>Market</label><select id="market"><option>Fantasy Score</option><option>Games Won</option><option>Total Games</option><option>Sets Won</option><option>Total Sets</option><option>Aces</option><option>Double Faults</option><option>Tiebreaks</option></select></div><div><label>Line</label><input id="line" type="number" step=".5" required></div><div><label>Direction</label><select id="dir"><option>More</option><option>Less</option></select></div><div><label>Surface</label><select id="surface"><option>Hard</option><option>Clay</option><option>Grass</option><option>Indoor</option><option>Unknown</option></select></div><div><label>Match date</label><input id="matchdate" type="date"></div></div><button class="primary full">Save line</button></form><div id="props"></div></div></section>
-<section id="results" class="hidden"><div class="panel"><h2>Performance tracking</h2><div class="stats"><div class="stat"><b id="w">0</b><span>Wins</span></div><div class="stat"><b id="l">0</b><span>Losses</span></div><div class="stat"><b id="push">0</b><span>Pushes</span></div><div class="stat"><b id="rate">—</b><span>Hit rate</span></div></div><div id="settled" class="empty">No settled picks yet.</div></div></section>
-<section id="settings" class="hidden"><div class="panel"><h2>Preferences</h2><label>Tour coverage</label><select id="prefTour"><option>Both ATP and WTA</option><option>ATP only</option><option>WTA only</option></select><label>Markets</label><select id="prefMarket"><option>All PrizePicks tennis props</option><option>Fantasy score focus</option><option>Games, sets, aces and double faults</option></select><label>Delivery preference</label><select id="delivery"><option value="ready">As soon as picks are ready</option><option value="time">At a chosen time</option><option value="manual">Manual only</option></select><div id="timewrap" class="hidden"><label>Preferred time</label><input id="time" type="time" value="08:00"></div><label class="row">Notifications preference <input id="notify" type="checkbox" checked></label><button class="primary full" id="save">Save preferences</button><p id="saved" class="muted"></p><div class="notice">These settings do not activate scheduled delivery or push notifications until a hosted backend and notification service are implemented.</div></div></section>
-<footer>Tennis Edge V3 prototype · Independent analytics project · Not affiliated with PrizePicks.</footer></main>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f1;color:#1d2924;font-family:Arial,sans-serif}
+header{background:#123b30;color:white;padding:35px 22px 42px;border-radius:0 0 28px 28px}
+header small{letter-spacing:4px;font-weight:bold}
+h1{font-size:42px;margin:35px 0 8px}
+header p{font-size:17px;color:#d4e2dc}
+main{max-width:850px;margin:24px auto;padding:0 16px}
+.card{background:white;border:1px solid #dce5dc;border-radius:20px;padding:20px;margin:16px 0}
+h2{margin:0 0 14px;font-size:21px}
+.status{display:inline-block;background:#fff3d9;color:#805d20;padding:9px 13px;border-radius:20px}
+button{background:#123b30;color:white;border:0;border-radius:12px;padding:14px 18px;font-size:16px}
+.match{padding:15px 0;border-top:1px solid #e2e8e2}
+.muted{color:#68766f;line-height:1.5}
+.error{color:#a33}
+</style>
+</head>
+<body>
+<header>
+<small>🎾 TENNIS EDGE</small>
+<h1>Find the edge.</h1>
+<p>ATP + WTA · Research-first · No invented picks</p>
+</header>
+<main>
+<section class="card">
+<h2>Live data connection</h2>
+<p id="connection" class="status">Checking connection...</p>
+<p id="detail" class="muted">Contacting your secure server.</p>
+<button onclick="loadData()">Refresh live data</button>
+</section>
+<section class="card">
+<h2>Live matches</h2>
+<div id="live" class="muted">Loading matches...</div>
+</section>
+<section class="card">
+<h2>Upcoming matches</h2>
+<div id="upcoming" class="muted">Loading matches...</div>
+</section>
+<section class="card">
+<h2>Important</h2>
+<p class="muted">This version displays live provider data. It does not yet generate validated PrizePicks projections or betting recommendations.</p>
+</section>
+</main>
 <script>
-const $=id=>document.getElementById(id),get=k=>JSON.parse(localStorage.getItem('tev3_'+k)||'[]'),put=(k,v)=>localStorage.setItem('tev3_'+k,JSON.stringify(v));
-function page(p){document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==p));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.p===p));}
-document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>page(b.dataset.p));$('date').textContent=new Intl.DateTimeFormat(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'}).format(new Date());
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function render(){let ps=get('props'),rs=get('results');$('pc').textContent=ps.length;$('rc').textContent=rs.length;$('props').innerHTML=ps.length?ps.map((p,i)=>`<div class="item"><div class="row"><strong>${esc(p.player)} ${p.dir} ${p.line}</strong><button class="secondary" onclick="removeProp(${i})">Remove</button></div><div class="muted">${esc(p.tour)} · ${esc(p.market)} · vs ${esc(p.opp||'Unknown')} · ${esc(p.surface)} · ${esc(p.matchdate||'Date not set')}</div><div class="muted">Verified line entered manually · projection not calculated</div><button class="secondary" style="margin-top:8px" onclick="settle(${i})">Record result</button></div>`).join(''):'<div class="empty">No lines entered.</div>';$('w').textContent=rs.filter(x=>x.r==='Win').length;$('l').textContent=rs.filter(x=>x.r==='Loss').length;$('push').textContent=rs.filter(x=>x.r==='Push').length;let n=$('w').textContent*1+ $('l').textContent*1;$('rate').textContent=n?(100*$('w').textContent/n).toFixed(1)+'%':'—';$('settled').innerHTML=rs.length?rs.map(x=>`<div class="item"><strong>${esc(x.player)} · ${x.r}</strong><div class="muted">${esc(x.market)} · ${x.dir} ${x.line}</div></div>`).join(''):'No settled picks yet.';}
-window.removeProp=i=>{let a=get('props');a.splice(i,1);put('props',a);render()};window.settle=i=>{let a=get('props'),p=a[i],r=prompt('Enter Win, Loss, or Push');if(!r)return;r=r[0].toUpperCase()+r.slice(1).toLowerCase();if(!['Win','Loss','Push'].includes(r)){alert('Use Win, Loss, or Push');return;}let b=get('results');b.push({...p,r});put('results',b);a.splice(i,1);put('props',a);render();};
-$('form').onsubmit=e=>{e.preventDefault();let a=get('props');a.push({player:$('player').value,opp:$('opp').value,tour:$('tour').value,market:$('market').value,line:+$('line').value,dir:$('dir').value,surface:$('surface').value,matchdate:$('matchdate').value});put('props',a);e.target.reset();render();};
-$('delivery').onchange=()=>$('timewrap').classList.toggle('hidden',$('delivery').value!=='time');$('save').onclick=()=>{put('settings',{tour:$('prefTour').value,market:$('prefMarket').value,delivery:$('delivery').value,time:$('time').value,notify:$('notify').checked});$('saved').textContent='Preferences saved on this device.';};render();
-</script></body></html>
+async function getJSON(path){
+ const r=await fetch(path);
+ const d=await r.json();
+ if(!r.ok) throw new Error(d.error||d.message||"Request failed");
+ return d;
+}
+function showMatches(target,result){
+ const el=document.getElementById(target);
+ const rows=Array.isArray(result)?result:(result.data||result.matches||[]);
+ if(!rows.length){el.textContent="No matches returned by the provider.";return;}
+ el.innerHTML="";
+ rows.forEach(m=>{
+  const players=m.players||{};
+  const p1=players.p1?.name||m.player1?.name||"Player 1";
+  const p2=players.p2?.name||m.player2?.name||"Player 2";
+  const div=document.createElement("div");
+  div.className="match";
+  const title=document.createElement("strong");
+  title.textContent=p1+" vs "+p2;
+  const info=document.createElement("p");
+  info.className="muted";
+  info.textContent=[m.tournament,m.surface,m.status,m.scheduled_time].filter(Boolean).join(" · ");
+  div.append(title,info);
+  el.appendChild(div);
+ });
+}
+async function loadData(){
+ const c=document.getElementById("connection");
+ const detail=document.getElementById("detail");
+ c.textContent="Checking...";
+ detail.textContent="Contacting your secure server.";
+ try{
+  const health=await getJSON("/api/health");
+  if(!health.providerConfigured) throw new Error("The provider API key is not configured on Render.");
+  c.textContent="Connected";
+  detail.textContent="Your server has a provider key configured.";
+ }catch(e){
+  c.textContent="Connection error";
+  detail.textContent=e.message;
+  document.getElementById("live").textContent="Could not load matches.";
+  document.getElementById("upcoming").textContent="Could not load matches.";
+  return;
+ }
+ try{
+  const [live,upcoming]=await Promise.all([
+   getJSON("/api/tennis/matches?status=live&limit=100"),
+   getJSON("/api/tennis/matches?status=upcoming&limit=100")
+  ]);
+  showMatches("live",live);
+  showMatches("upcoming",upcoming);
+ }catch(e){
+  document.getElementById("live").textContent="Match feed error: "+e.message;
+  document.getElementById("upcoming").textContent="Match feed error: "+e.message;
+ }
+}
+loadData();
+</script>
+</body>
+</html>
