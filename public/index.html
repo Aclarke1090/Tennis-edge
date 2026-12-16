@@ -45,7 +45,27 @@ button.primary{background:var(--g);color:#fff;border:0;border-radius:11px;paddin
 <div class="notice" style="margin-top:14px"><b>Important:</b> This is a calculator, not an automatic projection. The stats above are estimates you enter. A calculated score does not establish the probability of going Over or Under. We will not invent missing ace or double-fault data.</div>
 </div>
 </section>
-<section id="players" hidden><div class="card"><h2>Player search</h2><p class="muted">Search the free provider player directory.</p><div class="field"><label>Player name</label><input id="playerQuery" placeholder="Search a player"></div><button class="primary" id="searchPlayer" style="margin-top:12px">Search</button><div id="playerResults" class="muted" style="margin-top:12px"></div></div></section>
+
+<section id="players" hidden>
+  <div class="card">
+    <h2>Player research</h2>
+    <p class="muted">Search ATP and WTA players and open their available statistics.</p>
+    <div class="field">
+      <label>Player name</label>
+      <input id="playerQuery" placeholder="Search a player">
+    </div>
+    <button class="primary" id="searchPlayer" style="margin-top:12px">Search players</button>
+    <div id="playerResults" style="margin-top:12px"></div>
+  </div>
+  <div class="card" id="playerProfile" hidden>
+    <div class="row">
+      <h2 id="profileName">Player profile</h2>
+      <button class="secondary" id="closeProfile">Close</button>
+    </div>
+    <div id="profileContent"></div>
+  </div>
+</section>
+
 <section id="about" hidden><div class="card"><h2>What this version does</h2><p class="muted">Loads live and upcoming matches, supports player search, and calculates the supplied fantasy-score formula from manually entered estimates.</p><h2>Exact scoring formula</h2><p><b>10 + (Games Won − Games Lost) + 3 × (Sets Won − Sets Lost) + 0.5 × (Aces − Double Faults)</b></p><div class="notice">Free API access provides live/upcoming matches, players, fixtures, tournaments and usage. Historical completed-match data, rankings listings, market prices and detailed in-play statistics have plan restrictions. This version does not yet have a validated statistical model, automatic PrizePicks lines, or backtested probabilities.</div></div></section>
 </main><footer>Tennis Edge · Free research workspace</footer>
 <script>
@@ -59,6 +79,80 @@ async function loadMatches(){ $('status').textContent='Checking…';$('status').
 $('refresh').onclick=loadMatches;
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));['matches','fantasy','players','about'].forEach(id=>$(id).hidden=id!==b.dataset.tab)});
 $('calculate').onclick=()=>{const v=id=>Number($(id).value);const score=10+(v('gw')-v('gl'))+3*(v('sw')-v('sl'))+0.5*(v('aces')-v('df'));if(['gw','gl','sw','sl','aces','df'].some(id=>$(id).value===''))return; $('score').textContent=score.toFixed(1);$('breakdown').textContent=`${$('playerName').value.trim()||'Player'} · 10 + (${v('gw')} − ${v('gl')}) + 3 × (${v('sw')} − ${v('sl')}) + 0.5 × (${v('aces')} − ${v('df')})`;};
-$('searchPlayer').onclick=async()=>{const q=$('playerQuery').value.trim();if(!q)return;$('playerResults').textContent='Searching…';try{const d=await api('/api/tennis/players?search='+encodeURIComponent(q)),a=rows(d);$('playerResults').innerHTML=a.length?a.map(p=>`<div class="match"><strong>${esc(name(p))}</strong><small>${esc(p.tour||p.gender||'')} ${p.ranking?'· Ranking '+esc(p.ranking):''}</small></div>`).join(''):'No matching players found.'}catch(e){$('playerResults').textContent=e.message}};
+
+function displayProfile(data) {
+  const player = data.data || data.player || data;
+  $('profileName').textContent = player.name || 'Player profile';
+
+  const fields = Object.entries(player).filter(([key]) => key !== 'stats');
+
+  let html = '<div class="grid">';
+  for (const [key, value] of fields) {
+    if (value === null || value === undefined || typeof value === 'object') continue;
+    html += `<div class="result"><div class="small">${esc(key.replaceAll('_',' '))}</div><b>${esc(value)}</b></div>`;
+  }
+  html += '</div>';
+
+  if (player.stats) {
+    html += '<h3>Available statistics</h3>';
+    html += `<pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;background:#edf4ed;padding:12px;border-radius:12px">${esc(JSON.stringify(player.stats,null,2))}</pre>`;
+  } else {
+    html += '<p class="muted">No cached statistics were supplied for this player.</p>';
+  }
+
+  $('profileContent').innerHTML = html;
+  $('playerProfile').hidden = false;
+}
+
+$('closeProfile').onclick = () => {
+  $('playerProfile').hidden = true;
+};
+
+$('searchPlayer').onclick = async () => {
+  const q = $('playerQuery').value.trim();
+  if (!q) return;
+
+  $('playerResults').textContent = 'Searching players…';
+
+  try {
+    const d = await api('/api/tennis/players?search=' + encodeURIComponent(q));
+    const players = rows(d);
+
+    if (!players.length) {
+      $('playerResults').textContent = 'No matching players found.';
+      return;
+    }
+
+    $('playerResults').innerHTML = players.map(p => `
+      <div class="match">
+        <strong>${esc(name(p))}</strong>
+        <small>${esc(p.tour || p.gender || '')} ${p.ranking ? '· Ranking ' + esc(p.ranking) : ''}</small>
+        <button class="secondary open-player" data-id="${esc(p.id)}" style="margin-top:8px">View full profile</button>
+      </div>
+    `).join('');
+
+    document.querySelectorAll('.open-player').forEach(button => {
+      button.onclick = async () => {
+        const id = button.dataset.id;
+        if (!/^\d+$/.test(id)) {
+          alert('This search result does not have a usable player ID.');
+          return;
+        }
+
+        $('profileContent').textContent = 'Loading player profile…';
+        $('playerProfile').hidden = false;
+
+        try {
+          const profile = await api('/api/tennis/players/' + id);
+          displayProfile(profile);
+        } catch (error) {
+          $('profileContent').textContent = error.message;
+        }
+      };
+    });
+  } catch (e) {
+    $('playerResults').textContent = e.message;
+  }
+};
 loadMatches();
 </script></body></html>
