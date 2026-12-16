@@ -1,110 +1,64 @@
-
 <!doctype html>
 <html lang="en">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta charset="utf-8">
-<title>Tennis Edge</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#153b30"><title>Tennis Edge</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f3f6f1;color:#1d2924;font-family:Arial,sans-serif}
-header{background:#123b30;color:white;padding:35px 22px 42px;border-radius:0 0 28px 28px}
-header small{letter-spacing:4px;font-weight:bold}
-h1{font-size:42px;margin:35px 0 8px}
-header p{font-size:17px;color:#d4e2dc}
-main{max-width:850px;margin:24px auto;padding:0 16px}
-.card{background:white;border:1px solid #dce5dc;border-radius:20px;padding:20px;margin:16px 0}
-h2{margin:0 0 14px;font-size:21px}
-.status{display:inline-block;background:#fff3d9;color:#805d20;padding:9px 13px;border-radius:20px}
-button{background:#123b30;color:white;border:0;border-radius:12px;padding:14px 18px;font-size:16px}
-.match{padding:15px 0;border-top:1px solid #e2e8e2}
-.muted{color:#68766f;line-height:1.5}
-.error{color:#a33}
-</style>
-</head>
+:root{--g:#153b30;--mint:#edf4ed;--ink:#1c2923;--muted:#68766f;--line:#dce5dc;--blue:#2671c8}
+*{box-sizing:border-box}body{margin:0;background:#f4f7f2;color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:linear-gradient(120deg,#12362c,#285845);color:#fff;padding:25px 20px 34px;border-radius:0 0 28px 28px}
+.brand{font-size:13px;font-weight:800;letter-spacing:3px}h1{font-size:38px;margin:34px 0 5px;letter-spacing:-1px}header p{margin:0;color:#d7e4dc}
+nav{display:flex;gap:8px;overflow:auto;padding:16px;max-width:900px;margin:auto}nav button{white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--blue);padding:11px 16px;border-radius:24px}nav button.active{background:var(--g);color:#fff;border-color:var(--g)}
+main{max-width:900px;margin:auto;padding:0 15px 35px}.card{background:#fff;border:1px solid var(--line);border-radius:19px;padding:18px;margin-bottom:14px;box-shadow:0 3px 12px #153b3010}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.eyebrow{font-size:11px;letter-spacing:2px;font-weight:800;color:var(--muted)}h2{font-size:22px;margin:5px 0 13px}.muted{color:var(--muted);line-height:1.5}.pill{font-size:12px;padding:7px 10px;border-radius:18px;background:#fff2d9;color:#805d20}.ok{background:#e5f7eb;color:#246b42}.bad{background:#fde9e7;color:#9a342b}
+button.primary{background:var(--g);color:#fff;border:0;border-radius:11px;padding:12px 15px;font-size:15px}button.secondary{background:#f5f8f4;color:var(--blue);border:1px solid var(--line);border-radius:11px;padding:11px 14px}
+.match{border-top:1px solid var(--line);padding:13px 0}.match strong{display:block;margin-bottom:5px}.match small{color:var(--muted);line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:13px;color:var(--muted);font-weight:600}.field input,.field select{width:100%;padding:12px;border:1px solid #d6e0d6;border-radius:10px;font-size:16px;background:white;color:var(--ink)}
+.result{background:var(--mint);border-radius:15px;padding:15px;margin-top:14px}.big{font-size:30px;font-weight:800}.small{font-size:13px;color:var(--muted)}
+.notice{background:#fff8e9;border:1px solid #f0dfb6;color:#765a27;border-radius:14px;padding:13px;line-height:1.5;font-size:13px}
+[hidden]{display:none!important}footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:480px){.grid{grid-template-columns:1fr 1fr}h1{font-size:34px}}
+</style></head>
 <body>
-<header>
-<small>🎾 TENNIS EDGE</small>
-<h1>Find the edge.</h1>
-<p>ATP + WTA · Research-first · No invented picks</p>
-</header>
+<header><div class="brand">🎾 TENNIS EDGE</div><h1>Find the edge.</h1><p>ATP + WTA · Research-first · No invented picks</p></header>
+<nav><button class="active" data-tab="matches">Matches</button><button data-tab="fantasy">Fantasy simulator</button><button data-tab="players">Player search</button><button data-tab="about">Model notes</button></nav>
 <main>
-<section class="card">
-<h2>Live data connection</h2>
-<p id="connection" class="status">Checking connection...</p>
-<p id="detail" class="muted">Contacting your secure server.</p>
-<button onclick="loadData()">Refresh live data</button>
+<section id="matches">
+<div class="card"><div class="row"><div><div class="eyebrow">LIVE DATA</div><h2>Match center</h2></div><span id="status" class="pill">Checking…</span></div><p id="statusText" class="muted">Connecting to your secure tennis data service.</p><button class="primary" id="refresh">Refresh matches</button></div>
+<div class="card"><div class="row"><h2>Live matches</h2><span id="liveN" class="pill">—</span></div><div id="liveList" class="muted">Loading…</div></div>
+<div class="card"><div class="row"><h2>Upcoming matches</h2><span id="upN" class="pill">—</span></div><div id="upList" class="muted">Loading…</div></div>
 </section>
-<section class="card">
-<h2>Live matches</h2>
-<div id="live" class="muted">Loading matches...</div>
+<section id="fantasy" hidden>
+<div class="card"><div class="eyebrow">PRIZEPICKS FANTASY SCORE</div><h2>Fantasy score simulator</h2><p class="muted">Enter an estimated stat line for one player. The calculator applies your exact scoring formula.</p>
+<div class="grid">
+<div class="field"><label>Player name (optional)</label><input id="playerName" placeholder="Player name"></div>
+<div class="field"><label>PrizePicks line</label><input id="line" type="number" step="0.5" placeholder="e.g. 22.5"></div>
+<div class="field"><label>Games won</label><input id="gw" type="number" min="0" step="1" value="12"></div>
+<div class="field"><label>Games lost</label><input id="gl" type="number" min="0" step="1" value="10"></div>
+<div class="field"><label>Sets won</label><input id="sw" type="number" min="0" step="1" value="2"></div>
+<div class="field"><label>Sets lost</label><input id="sl" type="number" min="0" step="1" value="1"></div>
+<div class="field"><label>Aces</label><input id="aces" type="number" min="0" step="1" value="5"></div>
+<div class="field"><label>Double faults</label><input id="df" type="number" min="0" step="1" value="2"></div>
+</div>
+<div style="margin-top:14px"><button class="primary" id="calculate">Calculate fantasy score</button></div>
+<div class="result" id="calcResult" aria-live="polite"><div class="small">Calculated fantasy score</div><div class="big" id="score">—</div><div class="small" id="breakdown">Enter estimates and calculate.</div></div>
+<div class="notice" style="margin-top:14px"><b>Important:</b> This is a calculator, not an automatic projection. The stats above are estimates you enter. A calculated score does not establish the probability of going Over or Under. We will not invent missing ace or double-fault data.</div>
+</div>
 </section>
-<section class="card">
-<h2>Upcoming matches</h2>
-<div id="upcoming" class="muted">Loading matches...</div>
-</section>
-<section class="card">
-<h2>Important</h2>
-<p class="muted">This version displays live provider data. It does not yet generate validated PrizePicks projections or betting recommendations.</p>
-</section>
-</main>
+<section id="players" hidden><div class="card"><h2>Player search</h2><p class="muted">Search the free provider player directory.</p><div class="field"><label>Player name</label><input id="playerQuery" placeholder="Search a player"></div><button class="primary" id="searchPlayer" style="margin-top:12px">Search</button><div id="playerResults" class="muted" style="margin-top:12px"></div></div></section>
+<section id="about" hidden><div class="card"><h2>What this version does</h2><p class="muted">Loads live and upcoming matches, supports player search, and calculates the supplied fantasy-score formula from manually entered estimates.</p><h2>Exact scoring formula</h2><p><b>10 + (Games Won − Games Lost) + 3 × (Sets Won − Sets Lost) + 0.5 × (Aces − Double Faults)</b></p><div class="notice">Free API access provides live/upcoming matches, players, fixtures, tournaments and usage. Historical completed-match data, rankings listings, market prices and detailed in-play statistics have plan restrictions. This version does not yet have a validated statistical model, automatic PrizePicks lines, or backtested probabilities.</div></div></section>
+</main><footer>Tennis Edge · Free research workspace</footer>
 <script>
-async function getJSON(path){
- const r=await fetch(path);
- const d=await r.json();
- if(!r.ok) throw new Error(d.error||d.message||"Request failed");
- return d;
-}
-function showMatches(target,result){
- const el=document.getElementById(target);
- const rows=Array.isArray(result)?result:(result.data||result.matches||[]);
- if(!rows.length){el.textContent="No matches returned by the provider.";return;}
- el.innerHTML="";
- rows.forEach(m=>{
-  const players=m.players||{};
-  const p1=players.p1?.name||m.player1?.name||"Player 1";
-  const p2=players.p2?.name||m.player2?.name||"Player 2";
-  const div=document.createElement("div");
-  div.className="match";
-  const title=document.createElement("strong");
-  title.textContent=p1+" vs "+p2;
-  const info=document.createElement("p");
-  info.className="muted";
-  info.textContent=[m.tournament,m.surface,m.status,m.scheduled_time].filter(Boolean).join(" · ");
-  div.append(title,info);
-  el.appendChild(div);
- });
-}
-async function loadData(){
- const c=document.getElementById("connection");
- const detail=document.getElementById("detail");
- c.textContent="Checking...";
- detail.textContent="Contacting your secure server.";
- try{
-  const health=await getJSON("/api/health");
-  if(!health.providerConfigured) throw new Error("The provider API key is not configured on Render.");
-  c.textContent="Connected";
-  detail.textContent="Your server has a provider key configured.";
- }catch(e){
-  c.textContent="Connection error";
-  detail.textContent=e.message;
-  document.getElementById("live").textContent="Could not load matches.";
-  document.getElementById("upcoming").textContent="Could not load matches.";
-  return;
- }
- try{
-  const [live,upcoming]=await Promise.all([
-   getJSON("/api/tennis/matches?status=live&limit=100"),
-   getJSON("/api/tennis/matches?status=upcoming&limit=100")
-  ]);
-  showMatches("live",live);
-  showMatches("upcoming",upcoming);
- }catch(e){
-  document.getElementById("live").textContent="Match feed error: "+e.message;
-  document.getElementById("upcoming").textContent="Match feed error: "+e.message;
- }
-}
-loadData();
-</script>
-</body>
-</html>
+const $=id=>document.getElementById(id);
+function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function rows(d){return Array.isArray(d)?d:(d?.data||d?.matches||[])}
+async function api(path){const r=await fetch(path,{headers:{Accept:'application/json'}});let d;try{d=await r.json()}catch{throw Error('The server returned an unreadable response ('+r.status+').')}if(!r.ok)throw Error(d.error||d.message||('Request failed: '+r.status));return d}
+function name(p){return typeof p==='string'?p:(p?.name||p?.full_name||p?.player_name||'TBD')}
+function renderMatches(target,data){const list=rows(data),el=$(target);if(!list.length){el.textContent='No matches returned for this category right now.';return}el.innerHTML=list.map(m=>{const p=m.players||{},a=name(p.p1||m.player1||m.home_player),b=name(p.p2||m.player2||m.away_player);return `<div class="match"><strong>${esc(a)} vs ${esc(b)}</strong><small>${esc(m.tournament||m.tournament_name||m.event_name||'Tournament')} · ${esc(m.tour||m.gender||'Tour')} · ${esc(m.surface||'Surface not listed')}<br>${esc(m.status||m.event_status||'Scheduled')} ${m.scheduled_time?'· '+esc(new Date(m.scheduled_time).toLocaleString()):''}</small></div>`}).join('')}
+async function loadMatches(){ $('status').textContent='Checking…';$('status').className='pill';$('statusText').textContent='Contacting secure backend…';$('liveList').textContent='Loading…';$('upList').textContent='Loading…';try{const h=await api('/api/health');if(!h.providerConfigured)throw Error('Provider key is not configured on Render.');const [live,up]=await Promise.all([api('/api/tennis/matches?status=live&limit=100'),api('/api/tennis/matches?status=upcoming&limit=100')]);const l=rows(live),u=rows(up);$('status').textContent='Connected';$('status').className='pill ok';$('statusText').textContent='LiveTennisAPI responded. Match lists are refreshed on request.';$('liveN').textContent=l.length+' matches';$('upN').textContent=u.length+' matches';renderMatches('liveList',live);renderMatches('upList',up)}catch(e){$('status').textContent='Connection issue';$('status').className='pill bad';$('statusText').textContent=e.message;$('liveList').textContent='Could not load live matches.';$('upList').textContent='Could not load upcoming matches.'}}
+$('refresh').onclick=loadMatches;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));['matches','fantasy','players','about'].forEach(id=>$(id).hidden=id!==b.dataset.tab)});
+$('calculate').onclick=()=>{const v=id=>Number($(id).value);const score=10+(v('gw')-v('gl'))+3*(v('sw')-v('sl'))+0.5*(v('aces')-v('df'));if(['gw','gl','sw','sl','aces','df'].some(id=>$(id).value===''))return; $('score').textContent=score.toFixed(1);$('breakdown').textContent=`${$('playerName').value.trim()||'Player'} · 10 + (${v('gw')} − ${v('gl')}) + 3 × (${v('sw')} − ${v('sl')}) + 0.5 × (${v('aces')} − ${v('df')})`;};
+$('searchPlayer').onclick=async()=>{const q=$('playerQuery').value.trim();if(!q)return;$('playerResults').textContent='Searching…';try{const d=await api('/api/tennis/players?search='+encodeURIComponent(q)),a=rows(d);$('playerResults').innerHTML=a.length?a.map(p=>`<div class="match"><strong>${esc(name(p))}</strong><small>${esc(p.tour||p.gender||'')} ${p.ranking?'· Ranking '+esc(p.ranking):''}</small></div>`).join(''):'No matching players found.'}catch(e){$('playerResults').textContent=e.message}};
+loadMatches();
+</script></body></html>
