@@ -42,6 +42,14 @@ button.primary{background:var(--g);color:#fff;border:0;border-radius:11px;paddin
 </div>
 <div style="margin-top:14px"><button class="primary" id="calculate">Calculate fantasy score</button></div>
 <div class="result" id="calcResult" aria-live="polite"><div class="small">Calculated fantasy score</div><div class="big" id="score">—</div><div class="small" id="breakdown">Enter estimates and calculate.</div></div>
+  <div class="result" style="margin-top:12px">
+  <div class="small">Favorite fantasy score</div>
+  <div class="big" id="favoriteScore">—</div>
+</div>
+<div class="result" style="margin-top:12px">
+  <div class="small">Underdog fantasy score</div>
+  <div class="big" id="underdogScore">—</div>
+</div>
 <div class="notice" style="margin-top:14px"><b>Important:</b> This is a calculator, not an automatic projection. The stats above are estimates you enter. A calculated score does not establish the probability of going Over or Under. We will not invent missing ace or double-fault data.</div>
 </div>
 </section>
@@ -78,7 +86,28 @@ function renderMatches(target,data){const list=rows(data),el=$(target);if(!list.
 async function loadMatches(){ $('status').textContent='Checking…';$('status').className='pill';$('statusText').textContent='Contacting secure backend…';$('liveList').textContent='Loading…';$('upList').textContent='Loading…';try{const h=await api('/api/health');if(!h.providerConfigured)throw Error('Provider key is not configured on Render.');const [live,up]=await Promise.all([api('/api/tennis/matches?status=live&limit=100'),api('/api/tennis/matches?status=upcoming&limit=100')]);const l=rows(live),u=rows(up);$('status').textContent='Connected';$('status').className='pill ok';$('statusText').textContent='LiveTennisAPI responded. Match lists are refreshed on request.';$('liveN').textContent=l.length+' matches';$('upN').textContent=u.length+' matches';renderMatches('liveList',live);renderMatches('upList',up)}catch(e){$('status').textContent='Connection issue';$('status').className='pill bad';$('statusText').textContent=e.message;$('liveList').textContent='Could not load live matches.';$('upList').textContent='Could not load upcoming matches.'}}
 $('refresh').onclick=loadMatches;
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));['matches','fantasy','players','about'].forEach(id=>$(id).hidden=id!==b.dataset.tab)});
-$('calculate').onclick=()=>{const v=id=>Number($(id).value);const score=10+(v('gw')-v('gl'))+3*(v('sw')-v('sl'))+0.5*(v('aces')-v('df'));if(['gw','gl','sw','sl','aces','df'].some(id=>$(id).value===''))return; $('score').textContent=score.toFixed(1);$('breakdown').textContent=`${$('playerName').value.trim()||'Player'} · 10 + (${v('gw')} − ${v('gl')}) + 3 × (${v('sw')} − ${v('sl')}) + 0.5 × (${v('aces')} − ${v('df')})`;};
+$('calculate').onclick=()=>{
+  const v=id=>Number($(id).value);
+  const gw=v('gw'), gl=v('gl');
+  const sw=v('sw'), sl=v('sl');
+  const aces=v('aces'), df=v('df');
+
+  if(['gw','gl','sw','sl','aces','df'].some(id=>$(id).value==='')) return;
+
+  const spread=sw-sl;
+  const standard=10+(gw-gl)+3*spread+0.5*(aces-df);
+  const favorite=13+spread+aces-df;
+  const underdog=7-spread+aces-df;
+
+  $('score').textContent=standard.toFixed(1);
+  $('favoriteScore').textContent=favorite.toFixed(1);
+  $('underdogScore').textContent=underdog.toFixed(1);
+
+  $('breakdown').textContent=
+    'Standard: '+standard.toFixed(1)+
+    ' | Favorite: '+favorite.toFixed(1)+
+    ' | Underdog: '+underdog.toFixed(1);
+};
 
 function displayProfile(data) {
   const player = data.data || data.player || data;
