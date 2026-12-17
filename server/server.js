@@ -86,14 +86,16 @@ const server = http.createServer(async (req,res) => {
 
     let providerPath = endpoint;
 
-    // Allow individual player profiles: /players/{numericPlayerId}
-    if (
-      endpoint === 'players' &&
-      parts.length === 2 &&
-      /^\d+$/.test(parts[1])
-    ) {
-      providerPath = `players/${parts[1]}`;
-    } else if (parts.length !== 1 || !ALLOWED.has(endpoint)) {
+    // Allow individual player profiles and match details
+if (
+  ['players', 'matches'].includes(endpoint) &&
+  parts.length === 2 &&
+  /^\d+$/.test(parts[1])
+) {
+  providerPath = `${endpoint}/${parts[1]}`;
+} else if (parts.length !== 1 || !ALLOWED.has(endpoint)) {
+  return send(res, 404, {error:'Endpoint not allowed'});
+}
       return send(res,404,{error:'Endpoint not allowed'});
     }
 
