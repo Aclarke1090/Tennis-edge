@@ -159,28 +159,26 @@ $('searchPlayer').onclick = async () => {
         <button class="secondary open-player" data-id="${esc(p.id)}" style="margin-top:8px">View full profile</button>
       </div>
     `).join('');
+    
+$('playerResults').onclick = async (event) => {
+  const button = event.target.closest('.open-player');
+  if (!button) return;
 
-    document.querySelectorAll('.open-player').forEach(button => {
-      button.onclick = async () => {
-        const id = button.dataset.id;
-        if (!/^\d+$/.test(id)) {
-          alert('This search result does not have a usable player ID.');
-          return;
-        }
+  const id = button.dataset.id;
 
-        $('profileContent').textContent = 'Loading player profile…';
-        $('playerProfile').hidden = false;
+  if (!/^\d+$/.test(id)) {
+    $('playerResults').textContent = 'Player ID is missing.';
+    return;
+  }
 
-        try {
-          const profile = await api('/api/tennis/players/' + id);
-          displayProfile(profile);
-        } catch (error) {
-          $('profileContent').textContent = error.message;
-        }
-      };
-    });
-  } catch (e) {
-    $('playerResults').textContent = e.message;
+  $('profileContent').textContent = 'Loading player profile...';
+  $('playerProfile').hidden = false;
+
+  try {
+    const profile = await api('/api/tennis/players/' + id);
+    displayProfile(profile);
+  } catch (error) {
+    $('profileContent').textContent = error.message;
   }
 };
 loadMatches();
